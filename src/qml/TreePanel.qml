@@ -80,7 +80,7 @@ Item {
                     // no doubled arrow.
                     indicator: QQC2.Label {
                         x: td.leftPadding + (td.depth * td.indentation)
-                        y: parent.y + (parent.height - height) / 2
+                        height: parent.height
                         visible: td.hasChildren
                         text: td.expanded ? "▾" : "▸"
                         color: td.isSelected ? Theme.selectionForeground : Theme.textMuted
