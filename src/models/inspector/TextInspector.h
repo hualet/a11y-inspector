@@ -5,6 +5,8 @@
 #include "InspectorSection.h"
 
 #include <QString>
+#include <QRectF>
+#include <QVariantMap>
 
 namespace a11y {
 
@@ -31,6 +33,11 @@ public:
     QString text() const { return m_text; }
     int characterCount() const { return m_characterCount; }
     int caretOffset() const { return m_caretOffset; }
+
+    // Text attributes at offset: {start, end, attributes: ["k:v", ...]}.
+    Q_INVOKABLE QVariantMap attributesAt(int offset) const;
+    // Screen-coords bounding box of a text range (for Highlighter).
+    Q_INVOKABLE QRectF rangeExtents(int start, int end) const;
 
 signals:
     void textChanged();

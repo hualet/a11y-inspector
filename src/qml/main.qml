@@ -148,6 +148,11 @@ D.ApplicationWindow {
                     if (_inspector.component.available)
                         _highlighter.highlight(_inspector.screenExtents())
                 }
+                onHighlightRange: (s, e) => {
+                    const r = _inspector.text.rangeExtents(s, e)
+                    if (r.width > 0 && r.height > 0)
+                        _highlighter.highlight(r)
+                }
                 onInvokeAction: (idx) => _inspector.action.invoke(idx)
                 onSetValue: (v) => _inspector.value.setValue(v)
                 onSelectChild: (i) => _inspector.selection.selectChild(i)

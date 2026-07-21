@@ -49,4 +49,50 @@ void TextInspector::resyncCaret()
     emit caretChanged();
 }
 
+QVariantMap TextInspector::attributesAt(int offset) const
+{
+    QVariantMap out;
+    if (!available())
+        return out;
+    AtspiText *t = atspi_accessible_get_text_iface(m_acc.get());
+    if (!t)
+        return out;
+    gint start = 0, end = 0;
+    GHashTable *ht = nullptr;
+    atspiCall([&](GError **e) { ht = atspi_text_get_text_attributes(t, offset, &start, &end, e); return true; });
+    QStringList attrs;
+    if (ht) {
+        GHashTableIter iter;
+        gpointer k, v;
+        g_hash_table_iter_init(&iter, ht);
+        while (g_hash_table_iter_next(&iter, &k, &v))
+            attrs << QStringLiteral("%1:%2").arg(QString::fromUtf8((const char *)k),
+                                                 QString::fromUtf8((const char *)v));
+        g_hash_table_destroy(ht);
+    }
+    g_object_unref(t);
+    out[QStringLiteral("start")] = start;
+    out[QStringLiteral("end")] = end;
+    out[QStringLiteral("attributes")] = attrs;
+    return out;
+}
+
+QRectF TextInspector::rangeExtents(int start, int end) const
+{
+    if (!available())
+        return {};
+    AtspiText *t = atspi_accessible_get_text_iface(m_acc.get());
+    if (!t)
+        return {};
+    AtspiRect *r = nullptr;
+    atspiCall([&](GError **e) { r = atspi_text_get_range_extents(t, start, end, ATSPI_COORD_TYPE_SCREEN, e); return true; });
+    QRectF out;
+    if (r) {
+        out = QRectF(r->x, r->y, r->width, r->height);
+        g_boxed_free(ATSPI_TYPE_RECT, r);
+    }
+    g_object_unref(t);
+    return out;
+}
+
 } // namespace a11y

@@ -14,6 +14,7 @@ Item {
     property var inspector: null
 
     signal highlightRequested()
+    signal highlightRange(int start, int end)
     signal invokeAction(int idx)
     signal setValue(real v)
     signal selectChild(int i)
@@ -105,7 +106,10 @@ Item {
                     inspector: root.inspector
                     onInvokeAction: (i) => root.invokeAction(i)
                 }
-                TextSection { inspector: root.inspector }
+                TextSection {
+                    inspector: root.inspector
+                    onHighlightRange: (s, e) => root.highlightRange(s, e)
+                }
                 ValueSection {
                     inspector: root.inspector
                     onSetValue: (v) => root.setValue(v)

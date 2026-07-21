@@ -17,7 +17,7 @@ change signals.
 
 - [x] Refactor: per-interface inspector sub-objects; update all QML
       sections to the new property paths; no functional change.
-- [ ] Text: `getTextAttributes` at offset (with start/end run offsets),
+- [x] Text: `getTextAttributes` at offset (with start/end run offsets),
       attribute-run highlight, selection `getRangeExtents` screen
       highlight, live `text-caret-moved` / `text-changed` updates.
 - [ ] New panels: Document (locale + attributes), Image (extents,
