@@ -10,13 +10,13 @@ SectionCard {
     id: box
     property var inspector: null
     title: qsTr("Value")
-    visible: inspector && inspector.hasValue
+    visible: inspector && inspector.value.available
 
     signal setValue(real v)
 
-    KVRow { k: qsTr("Minimum"); v: inspector ? inspector.minimumValue.toFixed(3) : ""; valueFontFamily: Theme.fontMono }
-    KVRow { k: qsTr("Maximum"); v: inspector ? inspector.maximumValue.toFixed(3) : ""; valueFontFamily: Theme.fontMono }
-    KVRow { k: qsTr("Min increment"); v: inspector ? inspector.minimumIncrement.toFixed(3) : ""; valueFontFamily: Theme.fontMono }
+    KVRow { k: qsTr("Minimum"); v: inspector ? inspector.value.minimumValue.toFixed(3) : ""; valueFontFamily: Theme.fontMono }
+    KVRow { k: qsTr("Maximum"); v: inspector ? inspector.value.maximumValue.toFixed(3) : ""; valueFontFamily: Theme.fontMono }
+    KVRow { k: qsTr("Min increment"); v: inspector ? inspector.value.minimumIncrement.toFixed(3) : ""; valueFontFamily: Theme.fontMono }
 
     RowLayout {
         Layout.fillWidth: true
@@ -33,11 +33,11 @@ SectionCard {
             id: spin
             // Scale doubles to int for SpinBox (3 decimal places).
             readonly property real factor: 1000.0
-            from: inspector ? Math.round(inspector.minimumValue * factor) : 0
-            to: inspector ? Math.round(inspector.maximumValue * factor) : 0
-            value: inspector ? Math.round(inspector.currentValue * factor) : 0
-            stepSize: inspector && inspector.minimumIncrement > 0
-                      ? Math.max(1, Math.round(inspector.minimumIncrement * factor)) : 1
+            from: inspector ? Math.round(inspector.value.minimumValue * factor) : 0
+            to: inspector ? Math.round(inspector.value.maximumValue * factor) : 0
+            value: inspector ? Math.round(inspector.value.currentValue * factor) : 0
+            stepSize: inspector && inspector.value.minimumIncrement > 0
+                      ? Math.max(1, Math.round(inspector.value.minimumIncrement * factor)) : 1
             onValueModified: box.setValue(value / factor)
             editable: true
         }

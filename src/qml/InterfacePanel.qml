@@ -43,7 +43,7 @@ Item {
 
                     QQC2.Label {
                         text: inspector && inspector.hasAccessible
-                              ? (inspector.name || qsTr("(unnamed)"))
+                              ? (inspector.accessible.name || qsTr("(unnamed)"))
                               : qsTr("No accessible selected")
                         color: Theme.textStrong
                         font.pixelSize: Theme.fontHeading
@@ -54,7 +54,7 @@ Item {
 
                     D.RecommandButton {
                         text: qsTr("Highlight")
-                        enabled: inspector && inspector.hasComponent
+                        enabled: inspector && inspector.component.available
                         onClicked: root.highlightRequested()
                     }
                 }
@@ -65,15 +65,15 @@ Item {
 
                     StateChip {
                         visible: inspector && inspector.hasAccessible
-                        text: inspector ? inspector.roleName : ""
+                        text: inspector ? inspector.accessible.roleName : ""
                         background: Theme.accentSurface
                         foreground: Theme.accentForeground
                         fontFamily: Theme.fontSans
                     }
 
                     QQC2.Label {
-                        visible: inspector && inspector.hasAccessible && inspector.localizedRoleName.length > 0
-                        text: inspector ? inspector.localizedRoleName : ""
+                        visible: inspector && inspector.hasAccessible && inspector.accessible.localizedRoleName.length > 0
+                        text: inspector ? inspector.accessible.localizedRoleName : ""
                         color: Theme.textSecondary
                         font.pixelSize: Theme.fontLabel
                         elide: Text.ElideRight

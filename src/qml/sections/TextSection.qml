@@ -10,10 +10,10 @@ SectionCard {
     id: box
     property var inspector: null
     title: qsTr("Text")
-    visible: inspector && inspector.hasText
+    visible: inspector && inspector.text.available
 
-    KVRow { k: qsTr("Character count"); v: inspector ? inspector.characterCount : "" }
-    KVRow { k: qsTr("Caret offset"); v: inspector ? inspector.caretOffset : "" }
+    KVRow { k: qsTr("Character count"); v: inspector ? inspector.text.characterCount : "" }
+    KVRow { k: qsTr("Caret offset"); v: inspector ? inspector.text.caretOffset : "" }
 
     QQC2.Label {
         text: qsTr("Content")
@@ -39,7 +39,7 @@ SectionCard {
 
             D.TextArea {
                 readOnly: true
-                text: inspector ? inspector.text : ""
+                text: inspector ? inspector.text.text : ""
                 color: Theme.textPrimary
                 font.pixelSize: Theme.fontCaption
                 font.family: Theme.fontMono

@@ -10,14 +10,14 @@ SectionCard {
     id: box
     property var inspector: null
     title: qsTr("Selection")
-    visible: inspector && inspector.hasSelection
+    visible: inspector && inspector.selection.available
 
     signal selectChild(int i)
     signal deselectChild(int i)
     signal selectAll()
     signal clearSelection()
 
-    KVRow { k: qsTr("Selected children"); v: inspector ? inspector.selectedCount : 0 }
+    KVRow { k: qsTr("Selected children"); v: inspector ? inspector.selection.selectedCount : 0 }
 
     RowLayout {
         Layout.fillWidth: true

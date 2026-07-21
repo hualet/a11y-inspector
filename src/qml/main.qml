@@ -124,7 +124,7 @@ D.ApplicationWindow {
                 model: _treeModel
                 onSelected: (handle) => {
                     _inspector.setAccessible(handle)
-                    if (_inspector.hasComponent)
+                    if (_inspector.component.available)
                         _highlighter.highlight(_inspector.screenExtents())
                 }
             }
@@ -145,15 +145,15 @@ D.ApplicationWindow {
                 anchors.topMargin: mainHeader.height
                 inspector: _inspector
                 onHighlightRequested: {
-                    if (_inspector.hasComponent)
+                    if (_inspector.component.available)
                         _highlighter.highlight(_inspector.screenExtents())
                 }
-                onInvokeAction: (idx) => _inspector.invokeAction(idx)
-                onSetValue: (v) => _inspector.setValue(v)
-                onSelectChild: (i) => _inspector.selectChild(i)
-                onDeselectChild: (i) => _inspector.deselectChild(i)
-                onSelectAll: _inspector.selectAll()
-                onClearSelection: _inspector.clearSelection()
+                onInvokeAction: (idx) => _inspector.action.invoke(idx)
+                onSetValue: (v) => _inspector.value.setValue(v)
+                onSelectChild: (i) => _inspector.selection.selectChild(i)
+                onDeselectChild: (i) => _inspector.selection.deselectChild(i)
+                onSelectAll: _inspector.selection.selectAll()
+                onClearSelection: _inspector.selection.clearSelection()
             }
         }
     }
@@ -179,7 +179,7 @@ D.ApplicationWindow {
 
             QQC2.Label {
                 text: _inspector.hasAccessible
-                      ? qsTr("%1 — %2").arg(_inspector.name).arg(_inspector.roleName)
+                      ? qsTr("%1 — %2").arg(_inspector.accessible.name).arg(_inspector.accessible.roleName)
                       : qsTr("No selection")
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontLabel

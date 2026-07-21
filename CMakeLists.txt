@@ -40,6 +40,22 @@ qt_add_executable(a11y-inspector
     src/models/AccessibleTreeModel.cpp
     src/models/InterfaceInspector.h
     src/models/InterfaceInspector.cpp
+    src/models/inspector/AtspiUtils.h
+    src/models/inspector/InspectorSection.h
+    src/models/inspector/AccessibleInspector.h
+    src/models/inspector/AccessibleInspector.cpp
+    src/models/inspector/ApplicationInspector.h
+    src/models/inspector/ApplicationInspector.cpp
+    src/models/inspector/ComponentInspector.h
+    src/models/inspector/ComponentInspector.cpp
+    src/models/inspector/ActionInspector.h
+    src/models/inspector/ActionInspector.cpp
+    src/models/inspector/TextInspector.h
+    src/models/inspector/TextInspector.cpp
+    src/models/inspector/ValueInspector.h
+    src/models/inspector/ValueInspector.cpp
+    src/models/inspector/SelectionInspector.h
+    src/models/inspector/SelectionInspector.cpp
     src/Highlighter.h
     src/Highlighter.cpp
 )

@@ -12,14 +12,14 @@ SectionCard {
     title: qsTr("Accessible")
     visible: inspector && inspector.hasAccessible
 
-    KVRow { k: qsTr("Name"); v: inspector ? inspector.name : "" }
-    KVRow { k: qsTr("Role"); v: inspector ? inspector.roleName : "" }
-    KVRow { k: qsTr("Localized role"); v: inspector ? inspector.localizedRoleName : "" }
-    KVRow { k: qsTr("Description"); v: inspector ? inspector.description : ""; wrap: true }
-    KVRow { k: qsTr("Help text"); v: inspector ? inspector.helpText : ""; wrap: true }
-    KVRow { k: qsTr("Locale"); v: inspector ? inspector.locale : "" }
-    KVRow { k: qsTr("Accessible ID"); v: inspector ? inspector.accessibleId : ""; valueFontFamily: Theme.fontMono }
-    KVRow { k: qsTr("Process ID"); v: inspector ? inspector.processId : "" }
+    KVRow { k: qsTr("Name"); v: inspector ? inspector.accessible.name : "" }
+    KVRow { k: qsTr("Role"); v: inspector ? inspector.accessible.roleName : "" }
+    KVRow { k: qsTr("Localized role"); v: inspector ? inspector.accessible.localizedRoleName : "" }
+    KVRow { k: qsTr("Description"); v: inspector ? inspector.accessible.description : ""; wrap: true }
+    KVRow { k: qsTr("Help text"); v: inspector ? inspector.accessible.helpText : ""; wrap: true }
+    KVRow { k: qsTr("Locale"); v: inspector ? inspector.accessible.locale : "" }
+    KVRow { k: qsTr("Accessible ID"); v: inspector ? inspector.accessible.accessibleId : ""; valueFontFamily: Theme.fontMono }
+    KVRow { k: qsTr("Process ID"); v: inspector ? inspector.accessible.processId : "" }
 
     QQC2.Label {
         text: qsTr("States")
@@ -34,7 +34,7 @@ SectionCard {
         Layout.fillWidth: true
         spacing: Theme.spacingXs
         Repeater {
-            model: inspector ? inspector.states : []
+            model: inspector ? inspector.accessible.states : []
             StateChip {
                 text: modelData
                 background: Theme.infoSoft
@@ -44,7 +44,7 @@ SectionCard {
     }
 
     QQC2.Label {
-        visible: inspector && inspector.states.length === 0
+        visible: inspector && inspector.accessible.states.length === 0
         text: qsTr("(no states)")
         color: Theme.textMuted
         font.pixelSize: Theme.fontCaption
@@ -64,7 +64,7 @@ SectionCard {
         Layout.fillWidth: true
         spacing: 2
         Repeater {
-            model: inspector ? inspector.attributes : []
+            model: inspector ? inspector.accessible.attributes : []
             QQC2.Label {
                 Layout.fillWidth: true
                 text: modelData
@@ -77,7 +77,7 @@ SectionCard {
     }
 
     QQC2.Label {
-        visible: inspector && inspector.attributes.length === 0
+        visible: inspector && inspector.accessible.attributes.length === 0
         text: qsTr("(no attributes)")
         color: Theme.textMuted
         font.pixelSize: Theme.fontCaption
@@ -97,7 +97,7 @@ SectionCard {
         Layout.fillWidth: true
         spacing: 2
         Repeater {
-            model: inspector ? inspector.relations : []
+            model: inspector ? inspector.accessible.relations : []
             QQC2.Label {
                 text: modelData.type + " → " + (modelData.targets || []).join(", ")
                 Layout.fillWidth: true
@@ -109,7 +109,7 @@ SectionCard {
     }
 
     QQC2.Label {
-        visible: inspector && inspector.relations.length === 0
+        visible: inspector && inspector.accessible.relations.length === 0
         text: qsTr("(no relations)")
         color: Theme.textMuted
         font.pixelSize: Theme.fontCaption

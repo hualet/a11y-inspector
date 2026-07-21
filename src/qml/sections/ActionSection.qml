@@ -10,7 +10,7 @@ SectionCard {
     id: box
     property var inspector: null
     title: qsTr("Action")
-    visible: inspector && inspector.hasAction
+    visible: inspector && inspector.action.available
 
     signal invokeAction(int idx)
 
@@ -19,7 +19,7 @@ SectionCard {
         spacing: Theme.spacingSm
 
         Repeater {
-            model: inspector ? inspector.actions : []
+            model: inspector ? inspector.action.actions : []
             delegate: RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.spacingSm
@@ -52,7 +52,7 @@ SectionCard {
         }
 
         QQC2.Label {
-            visible: inspector && inspector.actions.length === 0
+            visible: inspector && inspector.action.actions.length === 0
             text: qsTr("(no actions)")
             color: Theme.textMuted
             font.pixelSize: Theme.fontCaption
