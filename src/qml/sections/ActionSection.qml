@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.deepin.dtk 1.0 as D
 import "../components"
 import A11yInspector 1.0
 
@@ -43,7 +44,7 @@ SectionCard {
                     }
                 }
 
-                QQC2.Button {
+                D.Button {
                     text: qsTr("Invoke")
                     onClicked: box.invokeAction(index)
                 }

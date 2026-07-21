@@ -20,7 +20,6 @@ D.ApplicationWindow {
            | Qt.WindowMaximizeButtonHint | Qt.WindowCloseButtonHint
 
     D.DWindow.enabled: true
-    D.DWindow.themeType: Theme.dark ? D.ApplicationHelper.DarkType : D.ApplicationHelper.LightType
 
     readonly property int sidebarWidth: 360
 
@@ -34,43 +33,19 @@ D.ApplicationWindow {
     header: D.TitleBar {
         id: mainHeader
 
+        enableInWindowBlendBlur: true
+
         Item {
             anchors.fill: parent
             z: -1
 
-            Item {
-                id: headerSidebarSurface
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: window.sidebarWidth
-
-                Rectangle {
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    anchors.right: parent.right
-                    width: 1
-                    color: Theme.divider
-                }
-            }
-
+            // The sidebar divider continues through the header.
             Rectangle {
-                id: headerContentSurface
-                anchors.left: headerSidebarSurface.right
                 anchors.top: parent.top
-                anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                color: Theme.bg
-
-                D.StyledBehindWindowBlur {
-                    control: headerContentSurface
-                    anchors.fill: parent
-                    cornerRadius: 0
-                    blendColor: valid
-                                ? Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b,
-                                          Theme.headerOverlayOpacity)
-                                : Theme.headerBlurFallback
-                }
+                width: 1
+                x: window.sidebarWidth - 1
+                color: Theme.divider
             }
         }
 
@@ -85,30 +60,10 @@ D.ApplicationWindow {
         }
 
         menu: D.Menu {
-            D.MenuItem {
-                text: qsTr("跟随系统主题")
-                onTriggered: Theme.mode = "system"
-            }
-            D.MenuItem {
-                text: qsTr("浅色主题")
-                onTriggered: Theme.mode = "light"
-            }
-            D.MenuItem {
-                text: qsTr("深色主题")
-                onTriggered: Theme.mode = "dark"
-            }
-
+            D.ThemeMenu {}
             D.MenuSeparator {}
-
-            D.MenuItem {
-                text: qsTr("关于")
-                onTriggered: aboutDialog.visible = true
-            }
-
-            D.MenuItem {
-                text: qsTr("退出")
-                onTriggered: Qt.quit()
-            }
+            D.AboutAction { aboutDialog: aboutDialogComponent }
+            D.QuitAction {}
         }
 
         D.WindowButtonGroup {
@@ -117,16 +72,20 @@ D.ApplicationWindow {
         }
     }
 
-    D.AboutDialog {
-        id: aboutDialog
+    // Created lazily by the About action on first use.
+    Component {
+        id: aboutDialogComponent
 
-        visible: false
-        transientParent: window
-        modality: Qt.WindowModal
-        windowTitle: qsTr("About a11y-inspector")
-        productName: qsTr("a11y-inspector")
-        version: Qt.application.version
-        description: qsTr("Inspect the AT-SPI accessibility tree on deepin/DDE. Built with Qt6, DTK6 and libatspi.")
+        D.AboutDialog {
+            transientParent: window
+            modality: Qt.NonModal
+            windowTitle: qsTr("About a11y-inspector")
+            productName: qsTr("a11y-inspector")
+            description: qsTr("Inspect the AT-SPI accessibility tree on deepin/DDE. Built with Qt6, DTK6 and libatspi.")
+            websiteName: qsTr("GitHub")
+            websiteLink: "https://github.com/hualet/a11y-inspector"
+            license: "GPLv3"
+        }
     }
 
     // Body: sidebar (tree) | content (interface inspector). The header is

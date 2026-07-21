@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.deepin.dtk 1.0 as D
 import "../components"
 import A11yInspector 1.0
 
@@ -28,7 +29,7 @@ SectionCard {
             Layout.preferredWidth: 120
         }
 
-        QQC2.SpinBox {
+        D.SpinBox {
             id: spin
             // Scale doubles to int for SpinBox (3 decimal places).
             readonly property real factor: 1000.0

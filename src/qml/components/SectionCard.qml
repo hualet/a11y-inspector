@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.deepin.dtk 1.0 as D
 import A11yInspector 1.0
 
 // Card container for an interface section. Collapsible via the optional
@@ -47,7 +48,7 @@ QQC2.Control {
                 elide: Text.ElideRight
             }
 
-            QQC2.ToolButton {
+            D.ToolButton {
                 visible: root.collapsible
                 implicitWidth: 24
                 implicitHeight: 24

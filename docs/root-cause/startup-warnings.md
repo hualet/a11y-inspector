@@ -66,11 +66,16 @@ triggers it; unrelated to app code. Needs a DTK fix.
 ## Verification
 
 `cmake --build build` clean; `timeout 6 ./build/a11y-inspector` now prints
-only warnings 3 and 4 (both upstream DTK). High-DPI policy remains
-`PassThrough`.
+only warning 4 (upstream DTK). High-DPI policy remains `PassThrough`.
+
+Update (UI DTK-ification): the AboutDialog is now created lazily via
+`AboutAction`, so warning 3 moved off the startup path (fires on first
+About open instead). Startup stderr is clean except warning 4. For the
+AboutDialog content-layout bug found later, see
+`dtk-aboutdialog-empty-content.md`.
 
 ## Gaps
 
 - Warnings 3 and 4 persist until fixed in dtk6gui/dtk6declarative; re-check
-  after DTK upgrades.
+  after DTK upgrades. (Warning 3 moved off startup — see Verification.)
 - No automated test covers startup stderr; the check above is manual.

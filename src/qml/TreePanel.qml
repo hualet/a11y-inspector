@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.deepin.dtk 1.0 as D
 import A11yInspector 1.0
 
 // Left pane: the AT-SPI accessibility tree. Lazy-expand via the model's
@@ -43,7 +44,7 @@ Item {
             }
         }
 
-        QQC2.ScrollView {
+        D.ScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true

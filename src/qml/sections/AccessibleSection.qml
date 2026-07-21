@@ -69,8 +69,8 @@ SectionCard {
                 Layout.fillWidth: true
                 text: modelData
                 color: Theme.textPrimary
-                font.family: Theme.fontMono
                 font.pixelSize: Theme.fontCaption
+                font.family: Theme.fontMono
                 elide: Text.ElideRight
             }
         }

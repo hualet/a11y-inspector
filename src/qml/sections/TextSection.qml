@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.deepin.dtk 1.0 as D
 import "../components"
 import A11yInspector 1.0
 
@@ -36,12 +37,12 @@ SectionCard {
             anchors.margins: 8
             clip: true
 
-            QQC2.TextArea {
+            D.TextArea {
                 readOnly: true
                 text: inspector ? inspector.text : ""
                 color: Theme.textPrimary
-                font.family: Theme.fontMono
                 font.pixelSize: Theme.fontCaption
+                font.family: Theme.fontMono
                 wrapMode: QQC2.TextArea.Wrap
                 background: null
             }

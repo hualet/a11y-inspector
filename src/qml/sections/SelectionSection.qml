@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.deepin.dtk 1.0 as D
 import "../components"
 import A11yInspector 1.0
 
@@ -29,7 +30,7 @@ SectionCard {
             Layout.preferredWidth: 120
         }
 
-        QQC2.SpinBox {
+        D.SpinBox {
             id: childIdx
             from: 0
             to: 100000
@@ -41,10 +42,10 @@ SectionCard {
         Layout.fillWidth: true
         spacing: Theme.spacingSm
 
-        QQC2.Button { text: qsTr("Select"); onClicked: box.selectChild(childIdx.value) }
-        QQC2.Button { text: qsTr("Deselect"); onClicked: box.deselectChild(childIdx.value) }
-        QQC2.Button { text: qsTr("Select all"); onClicked: box.selectAll() }
-        QQC2.Button { text: qsTr("Clear"); onClicked: box.clearSelection() }
+        D.Button { text: qsTr("Select"); onClicked: box.selectChild(childIdx.value) }
+        D.Button { text: qsTr("Deselect"); onClicked: box.deselectChild(childIdx.value) }
+        D.Button { text: qsTr("Select all"); onClicked: box.selectAll() }
+        D.Button { text: qsTr("Clear"); onClicked: box.clearSelection() }
         Item { Layout.fillWidth: true }
     }
 }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.deepin.dtk 1.0 as D
 import "sections"
 import "components"
 import A11yInspector 1.0
@@ -20,7 +21,7 @@ Item {
     signal selectAll()
     signal clearSelection()
 
-    QQC2.ScrollView {
+    D.ScrollView {
         anchors.fill: parent
         clip: true
 
@@ -51,7 +52,7 @@ Item {
                         Layout.fillWidth: true
                     }
 
-                    QQC2.Button {
+                    D.RecommandButton {
                         text: qsTr("Highlight")
                         enabled: inspector && inspector.hasComponent
                         onClicked: root.highlightRequested()

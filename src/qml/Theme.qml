@@ -10,10 +10,9 @@ import org.deepin.dtk 1.0 as D
 QtObject {
     id: theme
 
-    property string mode: "system"
-
-    readonly property bool dark: mode === "dark"
-        || (mode === "system" && Qt.styleHints.colorScheme === Qt.ColorScheme.Dark)
+    // Follows the DTK palette type (ThemeMenu / ApplicationHelper); resolves
+    // "follow system" to the effective scheme.
+    readonly property bool dark: D.DTK.themeType === D.ApplicationHelper.DarkType
     readonly property string fontSans: Qt.application.font.family
     readonly property string fontMono: "monospace"
 
@@ -35,12 +34,13 @@ QtObject {
     readonly property int radiusMd: 12
     readonly property int radiusLg: 14
 
-    // Typography.
-    readonly property int fontCaption: 11
-    readonly property int fontLabel: 12
-    readonly property int fontBody: 13
-    readonly property int fontTitle: 16
-    readonly property int fontHeading: 22
+    // Typography (pixel sizes track DTK's font levels; assign via
+    // `font.pixelSize: Theme.fontX` so weight/family can still be combined).
+    readonly property int fontCaption: D.DTK.fontManager.t9.pixelSize
+    readonly property int fontLabel: D.DTK.fontManager.t8.pixelSize
+    readonly property int fontBody: D.DTK.fontManager.t7.pixelSize
+    readonly property int fontTitle: D.DTK.fontManager.t5.pixelSize
+    readonly property int fontHeading: D.DTK.fontManager.t4.pixelSize
     readonly property int fontWeightNormal: Font.Normal
     readonly property int fontWeightMedium: Font.Medium
     readonly property int fontWeightSemiBold: Font.DemiBold
