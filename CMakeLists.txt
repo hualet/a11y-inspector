@@ -45,14 +45,23 @@ qt_add_executable(a11y-inspector
 )
 
 # ---- QML module (linked into the executable) ----
+# Theme is a QML singleton (pragma Singleton); mark it so the qt_add_qml_module
+# registers it as one instead of an instantiable type.
+set_source_files_properties(src/qml/Theme.qml
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 qt_add_qml_module(a11y-inspector
     URI A11yInspector
     VERSION 1.0
     QML_FILES
+        src/qml/Theme.qml
         src/qml/main.qml
         src/qml/TreePanel.qml
         src/qml/InterfacePanel.qml
         src/qml/HighlightOverlay.qml
+        src/qml/components/SectionCard.qml
+        src/qml/components/KVRow.qml
+        src/qml/components/StateChip.qml
         src/qml/sections/AccessibleSection.qml
         src/qml/sections/ActionSection.qml
         src/qml/sections/ComponentSection.qml

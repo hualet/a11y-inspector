@@ -1,12 +1,15 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import "sections"
+import "components"
+import A11yInspector 1.0
 
 // Right pane: per-interface inspector of the currently selected accessible.
-// Each interface is a collapsible section; only enabled ones are populated.
-Pane {
+// Each interface is a SectionCard; only enabled ones are populated.
+Item {
     id: root
+
     property var inspector: null
 
     signal highlightRequested()
@@ -17,57 +20,102 @@ Pane {
     signal selectAll()
     signal clearSelection()
 
-    ScrollView {
+    QQC2.ScrollView {
         anchors.fill: parent
         clip: true
 
         ColumnLayout {
             width: parent.width
-            spacing: 4
+            spacing: Theme.sectionGap
 
-            // Header
-            Pane {
+            // Header.
+            ColumnLayout {
                 Layout.fillWidth: true
-                background: Rectangle { color: palette.window }
+                Layout.leftMargin: Theme.pagePadding
+                Layout.rightMargin: Theme.pagePadding
+                Layout.topMargin: Theme.spacingLg
+                spacing: Theme.spacingXs
+
                 RowLayout {
-                    width: parent.width
-                    Label {
+                    Layout.fillWidth: true
+                    spacing: Theme.spacingSm
+
+                    QQC2.Label {
                         text: inspector && inspector.hasAccessible
-                              ? qsTr("%1 (%2)").arg(inspector.name).arg(inspector.roleName)
+                              ? (inspector.name || qsTr("(unnamed)"))
                               : qsTr("No accessible selected")
-                        font.bold: true
+                        color: Theme.textStrong
+                        font.pixelSize: Theme.fontHeading
+                        font.weight: Theme.fontWeightSemiBold
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
-                    Button {
+
+                    QQC2.Button {
                         text: qsTr("Highlight")
                         enabled: inspector && inspector.hasComponent
                         onClicked: root.highlightRequested()
                     }
                 }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.spacingSm
+
+                    StateChip {
+                        visible: inspector && inspector.hasAccessible
+                        text: inspector ? inspector.roleName : ""
+                        background: Theme.accentSurface
+                        foreground: Theme.accentForeground
+                        fontFamily: Theme.fontSans
+                    }
+
+                    QQC2.Label {
+                        visible: inspector && inspector.hasAccessible && inspector.localizedRoleName.length > 0
+                        text: inspector ? inspector.localizedRoleName : ""
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontLabel
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+
+                    QQC2.Label {
+                        visible: !(inspector && inspector.hasAccessible)
+                        text: qsTr("Select a node from the tree to inspect its interfaces.")
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontLabel
+                        Layout.fillWidth: true
+                    }
+                }
             }
 
-            AccessibleSection { inspector: root.inspector; Layout.fillWidth: true }
-            ApplicationSection { inspector: root.inspector; Layout.fillWidth: true }
-            ActionSection {
-                inspector: root.inspector
+            // Sections.
+            ColumnLayout {
                 Layout.fillWidth: true
-                onInvokeAction: (i) => root.invokeAction(i)
-            }
-            ComponentSection { inspector: root.inspector; Layout.fillWidth: true }
-            TextSection { inspector: root.inspector; Layout.fillWidth: true }
-            ValueSection {
-                inspector: root.inspector
-                Layout.fillWidth: true
-                onSetValue: (v) => root.setValue(v)
-            }
-            SelectionSection {
-                inspector: root.inspector
-                Layout.fillWidth: true
-                onSelectChild: (i) => root.selectChild(i)
-                onDeselectChild: (i) => root.deselectChild(i)
-                onSelectAll: root.selectAll()
-                onClearSelection: root.clearSelection()
+                Layout.leftMargin: Theme.pagePadding
+                Layout.rightMargin: Theme.pagePadding
+                Layout.bottomMargin: Theme.pagePadding
+                spacing: Theme.sectionGap
+
+                AccessibleSection { inspector: root.inspector }
+                ApplicationSection { inspector: root.inspector }
+                ComponentSection { inspector: root.inspector }
+                ActionSection {
+                    inspector: root.inspector
+                    onInvokeAction: (i) => root.invokeAction(i)
+                }
+                TextSection { inspector: root.inspector }
+                ValueSection {
+                    inspector: root.inspector
+                    onSetValue: (v) => root.setValue(v)
+                }
+                SelectionSection {
+                    inspector: root.inspector
+                    onSelectChild: (i) => root.selectChild(i)
+                    onDeselectChild: (i) => root.deselectChild(i)
+                    onSelectAll: root.selectAll()
+                    onClearSelection: root.clearSelection()
+                }
             }
         }
     }

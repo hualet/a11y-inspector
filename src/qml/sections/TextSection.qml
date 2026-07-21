@@ -1,36 +1,49 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import "../components"
+import A11yInspector 1.0
 
 // Text interface: read-only text content, length and caret.
-GroupBox {
+SectionCard {
     id: box
     property var inspector: null
     title: qsTr("Text")
     visible: inspector && inspector.hasText
-    Layout.fillWidth: true
 
-    ColumnLayout {
-        width: box.availableWidth
-        spacing: 2
+    KVRow { k: qsTr("Character count"); v: inspector ? inspector.characterCount : "" }
+    KVRow { k: qsTr("Caret offset"); v: inspector ? inspector.caretOffset : "" }
 
-        RowLayout { Layout.fillWidth: true
-            Label { text: qsTr("Character count"); color: palette.placeholderText; Layout.preferredWidth: 130 }
-            Label { text: inspector ? inspector.characterCount : "" }
-        }
-        RowLayout { Layout.fillWidth: true
-            Label { text: qsTr("Caret offset"); color: palette.placeholderText; Layout.preferredWidth: 130 }
-            Label { text: inspector ? inspector.caretOffset : "" }
-        }
-        ScrollView {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 120
+    QQC2.Label {
+        text: qsTr("Content")
+        color: Theme.textSecondary
+        font.pixelSize: Theme.fontLabel
+        font.weight: Theme.fontWeightMedium
+        Layout.fillWidth: true
+        Layout.topMargin: Theme.spacingXs
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 140
+        radius: Theme.radiusSm
+        color: Theme.codeBg
+        border.width: 1
+        border.color: Theme.border
+
+        QQC2.ScrollView {
+            anchors.fill: parent
+            anchors.margins: 8
             clip: true
-            TextArea {
+
+            QQC2.TextArea {
                 readOnly: true
                 text: inspector ? inspector.text : ""
-                wrapMode: TextArea.Wrap
-                background: Rectangle { color: palette.alternateBase; radius: 3 }
+                color: Theme.textPrimary
+                font.family: Theme.fontMono
+                font.pixelSize: Theme.fontCaption
+                wrapMode: QQC2.TextArea.Wrap
+                background: null
             }
         }
     }
