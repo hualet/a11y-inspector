@@ -12,6 +12,11 @@
 
 int main(int argc, char *argv[])
 {
+    // Qt re-applies this env var via the public setter during QApplication
+    // construction and warns spuriously. The policy is set explicitly below,
+    // so drop the env override.
+    qunsetenv("QT_SCALE_FACTOR_ROUNDING_POLICY");
+
     // High-DPI policy must be set before the QGuiApplication is constructed.
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
         Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
@@ -21,7 +26,6 @@ int main(int argc, char *argv[])
     app.setOrganizationName(QStringLiteral("deepin"));
     app.setApplicationName(QStringLiteral("a11y-inspector"));
     app.setApplicationVersion(QStringLiteral("0.1.0"));
-    app.loadTranslator();
 
     // Register the AtspiHandle metatype so it can travel through QML/model.
     qRegisterMetaType<a11y::AtspiHandle>("a11y::AtspiHandle");

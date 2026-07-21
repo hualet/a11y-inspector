@@ -107,5 +107,5 @@ When amending or squashing, rewrite the final message to follow this section rat
 
 ## Notes
 
-- `docs/` is currently empty. `.zcode/plans/` holds session plan files and is gitignored (along with the rest of `.zcode/`).
+- `docs/root-cause/` holds root-cause reports (see `startup-warnings.md`). `.zcode/plans/` holds session plan files and is gitignored (along with the rest of `.zcode/`).
 - No release-packaging/install logic beyond `install(TARGETS ... RUNTIME DESTINATION bin)`.
