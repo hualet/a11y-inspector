@@ -56,6 +56,18 @@ qt_add_executable(a11y-inspector
     src/models/inspector/ValueInspector.cpp
     src/models/inspector/SelectionInspector.h
     src/models/inspector/SelectionInspector.cpp
+    src/models/inspector/DocumentInspector.h
+    src/models/inspector/DocumentInspector.cpp
+    src/models/inspector/ImageInspector.h
+    src/models/inspector/ImageInspector.cpp
+    src/models/inspector/HypertextInspector.h
+    src/models/inspector/HypertextInspector.cpp
+    src/models/inspector/TableInspector.h
+    src/models/inspector/TableInspector.cpp
+    src/models/inspector/TableCellInspector.h
+    src/models/inspector/TableCellInspector.cpp
+    src/models/inspector/EditableTextInspector.h
+    src/models/inspector/EditableTextInspector.cpp
     src/Highlighter.h
     src/Highlighter.cpp
 )
@@ -81,6 +93,12 @@ qt_add_qml_module(a11y-inspector
         src/qml/sections/AccessibleSection.qml
         src/qml/sections/ActionSection.qml
         src/qml/sections/ComponentSection.qml
+        src/qml/sections/DocumentSection.qml
+        src/qml/sections/ImageSection.qml
+        src/qml/sections/EditableTextSection.qml
+        src/qml/sections/HypertextSection.qml
+        src/qml/sections/TableSection.qml
+        src/qml/sections/TableCellSection.qml
         src/qml/sections/TextSection.qml
         src/qml/sections/ValueSection.qml
         src/qml/sections/ApplicationSection.qml

@@ -105,7 +105,9 @@ Item {
                     onRevealRequested: (h) => root.revealRequested(h)
                 }
                 ApplicationSection { inspector: root.inspector }
+                DocumentSection { inspector: root.inspector }
                 ComponentSection { inspector: root.inspector }
+                ImageSection { inspector: root.inspector }
                 ActionSection {
                     inspector: root.inspector
                     onInvokeAction: (i) => root.invokeAction(i)
@@ -114,9 +116,22 @@ Item {
                     inspector: root.inspector
                     onHighlightRange: (s, e) => root.highlightRange(s, e)
                 }
+                EditableTextSection { inspector: root.inspector }
+                HypertextSection {
+                    inspector: root.inspector
+                    onRevealRequested: (h) => root.revealRequested(h)
+                }
                 ValueSection {
                     inspector: root.inspector
                     onSetValue: (v) => root.setValue(v)
+                }
+                TableSection {
+                    inspector: root.inspector
+                    onRevealRequested: (h) => root.revealRequested(h)
+                }
+                TableCellSection {
+                    inspector: root.inspector
+                    onRevealRequested: (h) => root.revealRequested(h)
                 }
                 SelectionSection {
                     inspector: root.inspector

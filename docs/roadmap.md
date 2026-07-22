@@ -20,13 +20,13 @@ change signals.
 - [x] Text: `getTextAttributes` at offset (with start/end run offsets),
       attribute-run highlight, selection `getRangeExtents` screen
       highlight, live `text-caret-moved` / `text-changed` updates.
-- [ ] New panels: Document (locale + attributes), Image (extents,
+- [x] New panels: Document (locale + attributes), Image (extents,
       description, locale), Hypertext/Hyperlink (anchors, URIs,
       jump-to-target), Table/TableCell (dims, headers, jump),
       EditableText (insert/delete/setText with IPC echo suppression).
-- [ ] Selection: list selectable children with two-way checkboxes
+- [x] Selection: list selectable children with two-way checkboxes
       (cap population, e.g. 50, like Accerciser).
-- [ ] Component: extents in SCREEN/WINDOW/PARENT coords, MDI z-order.
+- [x] Component: extents in SCREEN/WINDOW/PARENT coords, MDI z-order.
 - [x] Status bar: numeric index path of the current node.
 - [x] Menu: Refresh Registry / Refresh Node.
 - [x] Jump infrastructure: select an arbitrary accessible in the tree

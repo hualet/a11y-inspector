@@ -9,6 +9,12 @@
 #include "inspector/TextInspector.h"
 #include "inspector/ValueInspector.h"
 #include "inspector/SelectionInspector.h"
+#include "inspector/DocumentInspector.h"
+#include "inspector/ImageInspector.h"
+#include "inspector/HypertextInspector.h"
+#include "inspector/TableInspector.h"
+#include "inspector/TableCellInspector.h"
+#include "inspector/EditableTextInspector.h"
 
 namespace a11y {
 
@@ -21,8 +27,15 @@ InterfaceInspector::InterfaceInspector(QObject *parent)
     , m_text(new TextInspector(this))
     , m_value(new ValueInspector(this))
     , m_selection(new SelectionInspector(this))
+    , m_document(new DocumentInspector(this))
+    , m_image(new ImageInspector(this))
+    , m_hypertext(new HypertextInspector(this))
+    , m_table(new TableInspector(this))
+    , m_tableCell(new TableCellInspector(this))
+    , m_editableText(new EditableTextInspector(this))
     , m_sections{m_accessible, m_application, m_component, m_action,
-                 m_text, m_value, m_selection}
+                 m_text, m_value, m_selection, m_document, m_image,
+                 m_hypertext, m_table, m_tableCell, m_editableText}
 {
     qRegisterMetaType<a11y::A11yEvent>("a11y::A11yEvent");
 }

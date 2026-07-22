@@ -16,6 +16,12 @@
 #include "inspector/TextInspector.h"
 #include "inspector/ValueInspector.h"
 #include "inspector/SelectionInspector.h"
+#include "inspector/DocumentInspector.h"
+#include "inspector/ImageInspector.h"
+#include "inspector/HypertextInspector.h"
+#include "inspector/TableInspector.h"
+#include "inspector/TableCellInspector.h"
+#include "inspector/EditableTextInspector.h"
 
 class QAbstractItemModel;
 
@@ -39,6 +45,12 @@ class InterfaceInspector : public QObject
     Q_PROPERTY(a11y::TextInspector *text READ text CONSTANT)
     Q_PROPERTY(a11y::ValueInspector *value READ value CONSTANT)
     Q_PROPERTY(a11y::SelectionInspector *selection READ selection CONSTANT)
+    Q_PROPERTY(a11y::DocumentInspector *document READ document CONSTANT)
+    Q_PROPERTY(a11y::ImageInspector *image READ image CONSTANT)
+    Q_PROPERTY(a11y::HypertextInspector *hypertext READ hypertext CONSTANT)
+    Q_PROPERTY(a11y::TableInspector *table READ table CONSTANT)
+    Q_PROPERTY(a11y::TableCellInspector *tableCell READ tableCell CONSTANT)
+    Q_PROPERTY(a11y::EditableTextInspector *editableText READ editableText CONSTANT)
 
 public:
     explicit InterfaceInspector(QObject *parent = nullptr);
@@ -61,6 +73,12 @@ public:
     TextInspector *text() const { return m_text; }
     ValueInspector *value() const { return m_value; }
     SelectionInspector *selection() const { return m_selection; }
+    DocumentInspector *document() const { return m_document; }
+    ImageInspector *image() const { return m_image; }
+    HypertextInspector *hypertext() const { return m_hypertext; }
+    TableInspector *table() const { return m_table; }
+    TableCellInspector *tableCell() const { return m_tableCell; }
+    EditableTextInspector *editableText() const { return m_editableText; }
 
     // Screen-coords extents of the current accessible (for Highlighter).
     // Empty rect if not a component.
@@ -83,6 +101,12 @@ private:
     TextInspector *m_text = nullptr;
     ValueInspector *m_value = nullptr;
     SelectionInspector *m_selection = nullptr;
+    DocumentInspector *m_document = nullptr;
+    ImageInspector *m_image = nullptr;
+    HypertextInspector *m_hypertext = nullptr;
+    TableInspector *m_table = nullptr;
+    TableCellInspector *m_tableCell = nullptr;
+    EditableTextInspector *m_editableText = nullptr;
     QList<InspectorSection *> m_sections;
 };
 
