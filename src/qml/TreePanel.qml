@@ -13,7 +13,53 @@ Item {
     id: root
 
     property var model: null
+    property var currentIndex: null
     signal selected(var handle)
+
+    // Expand ancestors, select and scroll to the node for `handle`
+    // (jump-to-node from inspector sections).
+    function reveal(handle) {
+        if (!root.model || !handle)
+            return
+        const chain = root.model.indexChainForHandle(handle)
+        if (!chain || chain.length === 0)
+            return
+        for (let i = 0; i < chain.length - 1; ++i) {
+            const vr = viewRowOf(chain[i])
+            if (vr < 0)
+                return
+            tree.expand(vr)
+        }
+        const target = chain[chain.length - 1]
+        const targetRow = viewRowOf(target)
+        if (targetRow < 0)
+            return
+        root.currentIndex = target
+        tree.selectionModel.setCurrentIndex(target, ItemSelectionModel.ClearAndSelect)
+        tree.positionViewAtRow(targetRow, TableView.Contain)
+        root.selected(handle)
+    }
+
+    // Drop the current node's fetched children and re-expand (Refresh Node).
+    function refreshCurrent() {
+        if (!root.model || !root.currentIndex)
+            return
+        const idx = root.currentIndex
+        root.model.refreshChildren(idx)
+        const vr = viewRowOf(idx)
+        if (vr >= 0) {
+            tree.collapse(vr)
+            tree.expand(vr)
+        }
+    }
+
+    function viewRowOf(modelIdx) {
+        for (let r = 0; r < tree.rows; ++r) {
+            if (tree.modelIndex(r, 0) == modelIdx)
+                return r
+        }
+        return -1
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -53,6 +99,9 @@ Item {
                 id: tree
                 model: root.model
                 clip: true
+                // Needs active focus for its built-in key navigation
+                // (Left/Right collapse/expand); taken on row click.
+                focus: true
 
                 selectionModel: ItemSelectionModel { model: root.model }
 
@@ -124,8 +173,10 @@ Item {
                     }
 
                     onClicked: {
+                        tree.forceActiveFocus()
                         const idx = tree.index(td.row, 0, td.parentIndex)
                         tree.selectionModel.select(idx, ItemSelectionModel.ClearAndSelect)
+                        root.currentIndex = idx
                         if (model.handle !== undefined)
                             root.selected(model.handle)
                     }
