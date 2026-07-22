@@ -24,11 +24,16 @@ Item {
     signal clearSelection()
 
     D.ScrollView {
+        id: scroll
+
         anchors.fill: parent
         clip: true
 
         ColumnLayout {
-            width: parent.width
+            // DTK's ScrollView sizes its content parent to the content's
+            // implicit width, so parent.width is NOT the viewport width —
+            // bind to availableWidth to actually fill the pane.
+            width: scroll.availableWidth
             spacing: Theme.sectionGap
 
             // Header.

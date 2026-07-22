@@ -25,7 +25,7 @@ There is currently no test suite, linter, or formatter configured. New files mus
 - `src/AtspiCore/` — libatspi lifecycle and event dispatch. `AtspiBridge` owns `atspi_init` and pumps the default GLib main context into the Qt loop via a 0ms `QTimer` (`pumpGlib`); **all AT-SPI callbacks fire on the Qt main thread** — do not introduce threading here. `AtspiHandle` is the ref-counted RAII wrapper over `AtspiAccessible*` (a GObject) and is the only type that should cross into models/QML. `EventListener` re-emits normalized `A11yEvent`s.
 - `src/models/` — `AccessibleTreeModel` (lazy `QAbstractItemModel`: rows fetched on `canFetchMore`/`fetchMore`, updated live from children-changed/property-change events; also jump plumbing `indexChainForHandle`, `refresh`, `refreshChildren`) and `InterfaceInspector` (root inspector exposed as `_inspector`; owns one sub-object per AT-SPI interface under `src/models/inspector/` — `accessible`/`application`/`component`/`action`/`text`/`value`/`selection`/`document`/`image`/`hypertext`/`table`/`tableCell`/`editableText` in QML — each an `InspectorSection` with an `available` flag, its own change signals, and `handleEvent` routed from the root; mutating ops are `Q_INVOKABLE` on the owning sub-object).
 - `src/Highlighter.cpp` — frameless, always-on-top, input-transparent `QQuickWindow` drawing the selection rectangle. Coordinates are physical pixels.
-- `src/qml/` — UI. `main.qml` is the entry; three-pane layout (`TreePanel` | `InterfacePanel`). `InterfacePanel` composes per-interface files under `src/qml/sections/`. C++ objects are exposed to QML as context properties (`_bridge`, `_treeModel`, `_inspector`, `_highlighter`), **not** as singletons.
+- `src/qml/` — UI. `main.qml` is the entry; two-pane `QQC2.SplitView` (`TreePanel` | `InterfacePanel`) with a draggable sidebar (default 360, min 260; the header divider tracks `sidebarShell.width`). `InterfacePanel` composes per-interface files under `src/qml/sections/`. C++ objects are exposed to QML as context properties (`_bridge`, `_treeModel`, `_inspector`, `_highlighter`), **not** as singletons.
 
 ## Conventions & Gotchas
 
@@ -35,6 +35,9 @@ There is currently no test suite, linter, or formatter configured. New files mus
 - `AtspiHandle` and `A11yEvent` are registered as metatypes in `main.cpp` (`qRegisterMetaType`) before the engine loads — new metatypes crossing QML/model boundaries need the same.
 - High-DPI rounding policy is set in `main.cpp` **before** `QGuiApplication` construction; don't reorder.
 - QML uses `import org.deepin.dtk` and DTK styling. Prefer DTK controls where available.
+- The tree delegate keeps `indicator: null` on purpose: `QQuickTreeViewDelegate` installs a C++ TapHandler on any non-null indicator that swallows arrow taps without toggling (see `docs/root-cause/treeview-indicator-tap-swallowed.md`). Expand/collapse is done by tap position in the delegate's own TapHandler — do not reintroduce a non-null indicator.
+- `D.ScrollView` sizes its content parent to the content's implicit width, not the viewport — bind pane-wide content (e.g. `InterfacePanel`'s column) to `scroll.availableWidth`, never `parent.width`.
+- Window dragging on deepin relies on mouse presses falling through to the platform; Container controls (`SplitView` included) accept presses via their contentItem. The body wrapper in `main.qml` must stay a plain `Item` with the `SplitView` starting below the header (see `docs/root-cause/splitview-blocks-window-drag.md`).
 - Comments are sparse and intentional (file-level header per module). Match the existing tone; don't over-comment.
 
 ## Version Bumping
@@ -107,5 +110,5 @@ When amending or squashing, rewrite the final message to follow this section rat
 
 ## Notes
 
-- `docs/root-cause/` holds root-cause reports (see `startup-warnings.md`). `.zcode/plans/` holds session plan files and is gitignored (along with the rest of `.zcode/`).
+- `docs/root-cause/` holds root-cause reports (e.g. `startup-warnings.md`, `treeview-indicator-tap-swallowed.md`, `splitview-blocks-window-drag.md`). `.zcode/plans/` holds session plan files and is gitignored (along with the rest of `.zcode/`).
 - No release-packaging/install logic beyond `install(TARGETS ... RUNTIME DESTINATION bin)`.

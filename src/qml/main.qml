@@ -21,6 +21,7 @@ D.ApplicationWindow {
 
     D.DWindow.enabled: true
 
+    // Initial sidebar width; the split handle can resize it afterwards.
     readonly property int sidebarWidth: 360
 
     function showToast(message) {
@@ -39,12 +40,13 @@ D.ApplicationWindow {
             anchors.fill: parent
             z: -1
 
-            // The sidebar divider continues through the header.
+            // The sidebar divider continues through the header, tracking the
+            // actual sidebar width as the split handle is dragged.
             Rectangle {
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 width: 1
-                x: window.sidebarWidth - 1
+                x: sidebarShell.width - 1
                 color: Theme.divider
             }
         }
@@ -97,78 +99,115 @@ D.ApplicationWindow {
         }
     }
 
-    // Body: sidebar (tree) | content (interface inspector). The header is
-    // overlaid above this via D.DWindow, so the top inset clears it.
+    // Body: sidebar (tree) | content (interface inspector), split by a
+    // draggable handle. The wrapper extends under the header (overlaid via
+    // D.DWindow) so the pane surfaces continue beneath it. It must stay a
+    // plain Item: Container controls (SplitView included) accept mouse
+    // presses through their contentItem, which would eat the press-through
+    // that DTK's title-bar window dragging relies on.
     Item {
         anchors.fill: parent
         anchors.topMargin: -mainHeader.height
 
-        // Sidebar surface.
+        // Under-header surfaces mirroring the two panes.
         Item {
-            id: sidebarShell
+            id: headerSidebarStrip
             anchors.left: parent.left
             anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: window.sidebarWidth
+            width: sidebarShell.width
+            height: mainHeader.height
 
             D.StyledBehindWindowBlur {
-                control: sidebarShell
+                control: headerSidebarStrip
                 anchors.fill: parent
                 cornerRadius: 0
                 blendColor: valid ? Theme.sidebarBlurBlend : Theme.sidebarBlurFallback
             }
-
-            Rectangle {
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                anchors.right: parent.right
-                width: 1
-                color: Theme.divider
-            }
-
-            TreePanel {
-                id: treePanel
-                anchors.fill: parent
-                anchors.topMargin: mainHeader.height
-                model: _treeModel
-                onSelected: (handle) => {
-                    _inspector.setAccessible(handle)
-                    if (_inspector.component.available)
-                        _highlighter.highlight(_inspector.screenExtents())
-                }
-            }
         }
 
-        // Content surface.
         Rectangle {
-            id: contentBase
-            anchors.left: sidebarShell.right
+            anchors.left: headerSidebarStrip.right
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.bottom: parent.bottom
+            height: mainHeader.height
             color: Theme.bg
+        }
 
-            InterfacePanel {
-                id: interfacePanel
-                anchors.fill: parent
-                anchors.topMargin: mainHeader.height
-                inspector: _inspector
-                onHighlightRequested: {
-                    if (_inspector.component.available)
-                        _highlighter.highlight(_inspector.screenExtents())
+        QQC2.SplitView {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.topMargin: mainHeader.height
+            anchors.bottom: parent.bottom
+
+            // The visible divider line lives in the sidebar/header; the handle
+            // only widens the drag hit area and adds hover feedback.
+            handle: Rectangle {
+                implicitWidth: 5
+                color: QQC2.SplitHandle.hovered || QQC2.SplitHandle.pressed
+                       ? Theme.rowHover : "transparent"
+            }
+
+            // Sidebar surface.
+            Item {
+                id: sidebarShell
+                QQC2.SplitView.preferredWidth: window.sidebarWidth
+                QQC2.SplitView.minimumWidth: 260
+
+                D.StyledBehindWindowBlur {
+                    control: sidebarShell
+                    anchors.fill: parent
+                    cornerRadius: 0
+                    blendColor: valid ? Theme.sidebarBlurBlend : Theme.sidebarBlurFallback
                 }
-                onHighlightRange: (s, e) => {
-                    const r = _inspector.text.rangeExtents(s, e)
-                    if (r.width > 0 && r.height > 0)
-                        _highlighter.highlight(r)
+
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    width: 1
+                    color: Theme.divider
                 }
-                onRevealRequested: (h) => treePanel.reveal(h)
-                onInvokeAction: (idx) => _inspector.action.invoke(idx)
-                onSetValue: (v) => _inspector.value.setValue(v)
-                onSelectChild: (i) => _inspector.selection.selectChild(i)
-                onDeselectChild: (i) => _inspector.selection.deselectChild(i)
-                onSelectAll: _inspector.selection.selectAll()
-                onClearSelection: _inspector.selection.clearSelection()
+
+                TreePanel {
+                    id: treePanel
+                    anchors.fill: parent
+                    model: _treeModel
+                    onSelected: (handle) => {
+                        _inspector.setAccessible(handle)
+                        if (_inspector.component.available)
+                            _highlighter.highlight(_inspector.screenExtents())
+                    }
+                }
+            }
+
+            // Content surface.
+            Rectangle {
+                id: contentBase
+                QQC2.SplitView.fillWidth: true
+                color: Theme.bg
+
+                InterfacePanel {
+                    id: interfacePanel
+                    anchors.fill: parent
+                    inspector: _inspector
+                    onHighlightRequested: {
+                        if (_inspector.component.available)
+                            _highlighter.highlight(_inspector.screenExtents())
+                    }
+                    onHighlightRange: (s, e) => {
+                        const r = _inspector.text.rangeExtents(s, e)
+                        if (r.width > 0 && r.height > 0)
+                            _highlighter.highlight(r)
+                    }
+                    onRevealRequested: (h) => treePanel.reveal(h)
+                    onInvokeAction: (idx) => _inspector.action.invoke(idx)
+                    onSetValue: (v) => _inspector.value.setValue(v)
+                    onSelectChild: (i) => _inspector.selection.selectChild(i)
+                    onDeselectChild: (i) => _inspector.selection.deselectChild(i)
+                    onSelectAll: _inspector.selection.selectAll()
+                    onClearSelection: _inspector.selection.clearSelection()
+                }
             }
         }
     }

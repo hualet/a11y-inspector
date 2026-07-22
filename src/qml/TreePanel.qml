@@ -111,6 +111,8 @@ Item {
                     // Comfortable but not airy row height — between the
                     // default (~40) and the too-dense 28 we tried before.
                     implicitHeight: 32
+                    indentation: 16
+                    leftMargin: 8
 
                     readonly property bool isSelected: tree.selectionModel
                         ? tree.selectionModel.isSelected(tree.index(td.row, 0, td.parentIndex))
@@ -123,28 +125,32 @@ Item {
                                : td.hovered ? Theme.rowHover : "transparent"
                     }
 
-                    // Custom-styled disclosure indicator. Keeping the built-in
-                    // indicator (rather than nulling it) preserves the
-                    // click-to-toggle behavior; we only restyle it so there's
-                    // no doubled arrow.
-                    indicator: QQC2.Label {
-                        x: td.leftPadding + (td.depth * td.indentation)
-                        height: parent.height
-                        visible: td.hasChildren
-                        text: td.expanded ? "▾" : "▸"
-                        color: td.isSelected ? Theme.selectionForeground : Theme.textMuted
-                        font.pixelSize: Theme.fontLabel
-                        verticalAlignment: Text.AlignVCenter
-                        horizontalAlignment: Text.AlignHCenter
-                        width: 16
-                    }
+                    // Null on purpose: QQuickTreeViewDelegate installs its own
+                    // TapHandler on any non-null indicator, and here that
+                    // handler swallows indicator taps without ever toggling
+                    // the row. The arrow is drawn in the contentItem instead
+                    // and the row-wide TapHandler below toggles by position.
+                    indicator: null
 
                     contentItem: RowLayout {
                         spacing: Theme.spacingSm
 
-                        // Indent spacer aligned with the indicator column.
+                        // Indent spacer with the disclosure arrow at its end.
                         Item {
                             Layout.preferredWidth: td.depth * td.indentation + 16
+                            Layout.fillHeight: true
+
+                            QQC2.Label {
+                                anchors.right: parent.right
+                                width: 16
+                                height: parent.height
+                                visible: td.hasChildren
+                                text: td.expanded ? "▾" : "▸"
+                                color: td.isSelected ? Theme.selectionForeground : Theme.textMuted
+                                font.pixelSize: Theme.fontLabel
+                                verticalAlignment: Text.AlignVCenter
+                                horizontalAlignment: Text.AlignHCenter
+                            }
                         }
 
                         QQC2.Label {
@@ -172,18 +178,26 @@ Item {
                         }
                     }
 
-                    onClicked: {
-                        tree.forceActiveFocus()
-                        const idx = tree.index(td.row, 0, td.parentIndex)
-                        tree.selectionModel.select(idx, ItemSelectionModel.ClearAndSelect)
-                        root.currentIndex = idx
-                        if (model.handle !== undefined)
-                            root.selected(model.handle)
-                    }
-
-                    onDoubleClicked: {
-                        if (model.handle !== undefined)
-                            root.selected(model.handle)
+                    // clicked() carries no position, so selection and
+                    // expand/collapse are both handled here: a tap on the
+                    // disclosure arrow column toggles the row, a tap anywhere
+                    // else selects it.
+                    TapHandler {
+                        onTapped: (ep) => {
+                            tree.forceActiveFocus()
+                            const arrowX = td.leftPadding + td.depth * td.indentation
+                            if (td.hasChildren
+                                    && ep.position.x >= arrowX - 2
+                                    && ep.position.x <= arrowX + 18) {
+                                tree.toggleExpanded(td.row)
+                                return
+                            }
+                            const idx = tree.index(td.row, 0, td.parentIndex)
+                            tree.selectionModel.select(idx, ItemSelectionModel.ClearAndSelect)
+                            root.currentIndex = idx
+                            if (model.handle !== undefined)
+                                root.selected(model.handle)
+                        }
                     }
                 }
             }
