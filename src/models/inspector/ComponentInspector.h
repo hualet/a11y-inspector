@@ -13,8 +13,11 @@ class ComponentInspector : public InspectorSection
 {
     Q_OBJECT
     Q_PROPERTY(QRectF extents READ extents NOTIFY componentChanged)
+    Q_PROPERTY(QRectF extentsWindow READ extentsWindow NOTIFY componentChanged)
+    Q_PROPERTY(QRectF extentsParent READ extentsParent NOTIFY componentChanged)
     Q_PROPERTY(QString layerName READ layerName NOTIFY componentChanged)
     Q_PROPERTY(qreal alpha READ alpha NOTIFY componentChanged)
+    Q_PROPERTY(int zOrder READ zOrder NOTIFY componentChanged)
 
 public:
     explicit ComponentInspector(QObject *parent = nullptr) : InspectorSection(parent) {}
@@ -29,8 +32,11 @@ public:
     void handleEvent(const A11yEvent &e) override;
 
     QRectF extents() const { return m_extents; }
+    QRectF extentsWindow() const { return m_extentsWindow; }
+    QRectF extentsParent() const { return m_extentsParent; }
     QString layerName() const { return m_layerName; }
     qreal alpha() const { return m_alpha; }
+    int zOrder() const { return m_zOrder; }
 
 signals:
     void componentChanged();
@@ -39,8 +45,11 @@ private:
     void resync();
 
     QRectF m_extents;
+    QRectF m_extentsWindow;
+    QRectF m_extentsParent;
     QString m_layerName;
     qreal m_alpha = 1.0;
+    int m_zOrder = -1;
 };
 
 } // namespace a11y

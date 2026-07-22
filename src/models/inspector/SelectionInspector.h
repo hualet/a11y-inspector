@@ -4,12 +4,17 @@
 
 #include "InspectorSection.h"
 
+#include <QVariantList>
+
 namespace a11y {
 
 class SelectionInspector : public InspectorSection
 {
     Q_OBJECT
     Q_PROPERTY(int selectedCount READ selectedCount NOTIFY selectionChanged)
+    // Selectable children [{index, name, selected}], capped at 50.
+    Q_PROPERTY(QVariantList children READ children NOTIFY selectionChanged)
+    Q_PROPERTY(bool multiselectable READ multiselectable NOTIFY selectionChanged)
 
 public:
     explicit SelectionInspector(QObject *parent = nullptr) : InspectorSection(parent) {}
@@ -24,6 +29,8 @@ public:
     void handleEvent(const A11yEvent &e) override;
 
     int selectedCount() const { return m_selectedCount; }
+    QVariantList children() const;
+    bool multiselectable() const;
 
     Q_INVOKABLE bool selectChild(int childIndex);
     Q_INVOKABLE bool deselectChild(int childIndex);
