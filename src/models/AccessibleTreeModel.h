@@ -53,6 +53,14 @@ public:
     // invalid if not yet populated; the caller can fetchMore along the path.
     QModelIndex indexForHandle(const AtspiHandle &acc) const;
 
+    // Jump/reveal support: populate along the handle's path and return the
+    // QModelIndex chain (root-first, including the target). Empty on failure.
+    Q_INVOKABLE QVariantList indexChainForHandle(const AtspiHandle &acc);
+    // Rebuild the whole tree from the desktop.
+    Q_INVOKABLE void refresh();
+    // Drop a node's fetched children so the view re-fetches on next expand.
+    Q_INVOKABLE void refreshChildren(const QModelIndex &idx);
+
 signals:
     void bridgeChanged();
 
@@ -61,6 +69,7 @@ private:
     Node *node(const QModelIndex &idx) const;
     QModelIndex indexForNode(Node *n) const;
     void refreshChildCount(Node *n) const;
+    void rebuild();
 
     // Build path -> node lookup by walking parents from a handle.
     Node *findNodeForHandle(const AtspiHandle &acc) const;

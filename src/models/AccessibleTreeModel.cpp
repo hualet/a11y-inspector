@@ -32,9 +32,19 @@ void AccessibleTreeModel::setBridge(AtspiBridge *b)
 {
     if (m_bridge == b)
         return;
+    m_bridge = b;
+    rebuild();
+    if (m_bridge)
+        connect(m_bridge->eventListener(), &EventListener::event,
+                this, &AccessibleTreeModel::onEvent);
+    emit bridgeChanged();
+}
+
+void AccessibleTreeModel::rebuild()
+{
     beginResetModel();
     delete m_root;
-    m_bridge = b;
+    m_root = nullptr;
     if (m_bridge) {
         m_root = new Node(m_bridge->desktop());
         if (m_root->handle.isValid()) {
@@ -51,11 +61,8 @@ void AccessibleTreeModel::setBridge(AtspiBridge *b)
                 }
             }
         }
-        connect(m_bridge->eventListener(), &EventListener::event,
-                this, &AccessibleTreeModel::onEvent);
     }
     endResetModel();
-    emit bridgeChanged();
 }
 
 QHash<int, QByteArray> AccessibleTreeModel::roleNames() const
@@ -143,24 +150,27 @@ void AccessibleTreeModel::fetchMore(const QModelIndex &parent)
         n->populated = true;
         return;
     }
-    // Fetch one at a time on idle to keep UI responsive for large subtrees.
-    // For now fetch synchronously in chunks; if perf matters, switch to
-    // QTimer::singleShot batching like accerciser's _popOnIdle.
-    const int chunk = 64;
-    int total = n->childCount;
-    int toFetch = qMin(chunk, total);
-    beginInsertRows(parent, 0, toFetch - 1);
-    for (int i = 0; i < toFetch; ++i) {
+    // Fetch all children synchronously; if perf matters for huge subtrees,
+    // switch to QTimer::singleShot batching like accerciser's _popOnIdle.
+    QList<Node *> fresh;
+    fresh.reserve(n->childCount);
+    for (int i = 0; i < n->childCount; ++i) {
         AtspiHandle c = n->handle.childAt(i);
         if (!c.isValid())
             continue;
         auto *cn = new Node(c);
         cn->parent = n;
         cn->childCount = c.childCount();
-        n->children.append(cn);
+        fresh.append(cn);
     }
-    n->populated = true; // we'll keep n->children in sync via events
-    endInsertRows();
+    if (!fresh.isEmpty()) {
+        beginInsertRows(parent, 0, fresh.size() - 1);
+        n->children = fresh;
+        n->populated = true; // kept in sync via events from here on
+        endInsertRows();
+    } else {
+        n->populated = true;
+    }
 }
 
 void AccessibleTreeModel::refreshChildCount(Node *n) const
@@ -248,6 +258,65 @@ QModelIndex AccessibleTreeModel::indexForHandle(const AtspiHandle &acc) const
 {
     Node *n = findNodeForHandle(acc);
     return indexForNode(n);
+}
+
+QVariantList AccessibleTreeModel::indexChainForHandle(const AtspiHandle &acc)
+{
+    QVariantList chain;
+    if (!acc.isValid() || !m_root)
+        return chain;
+    // Build the index path from atspi parents, then descend the model,
+    // force-populating each node on the way.
+    QList<int> path;
+    AtspiHandle cur = acc;
+    while (cur.isValid()) {
+        AtspiHandle p = cur.parent();
+        if (!p.isValid())
+            break;
+        int idx = cur.indexInParent();
+        if (idx < 0)
+            return {};
+        path.prepend(idx);
+        cur = p;
+    }
+    Node *n = m_root;
+    for (int i : path) {
+        if (!n->populated) {
+            if (n == m_root)
+                return {};
+            fetchMore(indexForNode(n));
+        }
+        if (i < 0 || i >= n->children.size())
+            return {};
+        n = n->children.at(i);
+        QModelIndex nidx = indexForNode(n);
+        if (!nidx.isValid())
+            return {};
+        chain.append(nidx);
+    }
+    return chain;
+}
+
+void AccessibleTreeModel::refresh()
+{
+    rebuild();
+}
+
+void AccessibleTreeModel::refreshChildren(const QModelIndex &idx)
+{
+    Node *n = node(idx);
+    if (!n || n == m_root) {
+        rebuild();
+        return;
+    }
+    if (!n->children.isEmpty()) {
+        beginRemoveRows(idx, 0, n->children.size() - 1);
+        qDeleteAll(n->children);
+        n->children.clear();
+        endRemoveRows();
+    }
+    n->populated = false;
+    refreshChildCount(n);
 }
 
 void AccessibleTreeModel::onEvent(const A11yEvent &e)

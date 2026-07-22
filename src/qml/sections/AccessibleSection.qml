@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import org.deepin.dtk 1.0 as D
 import "../components"
 import A11yInspector 1.0
 
@@ -11,6 +12,8 @@ SectionCard {
     property var inspector: null
     title: qsTr("Accessible")
     visible: inspector && inspector.hasAccessible
+
+    signal revealRequested(var handle)
 
     KVRow { k: qsTr("Name"); v: inspector ? inspector.accessible.name : "" }
     KVRow { k: qsTr("Role"); v: inspector ? inspector.accessible.roleName : "" }
@@ -98,12 +101,42 @@ SectionCard {
         spacing: 2
         Repeater {
             model: inspector ? inspector.accessible.relations : []
-            QQC2.Label {
-                text: modelData.type + " → " + (modelData.targets || []).join(", ")
+            delegate: ColumnLayout {
+                id: relDelegate
+                required property var modelData
                 Layout.fillWidth: true
-                color: Theme.textPrimary
-                font.pixelSize: Theme.fontCaption
-                elide: Text.ElideRight
+                spacing: 2
+
+                Repeater {
+                    model: relDelegate.modelData.targets
+                    delegate: RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: Theme.spacingXs
+
+                        QQC2.Label {
+                            text: relDelegate.modelData.type + " → " + modelData.name
+                            Layout.fillWidth: true
+                            color: Theme.textPrimary
+                            font.pixelSize: Theme.fontCaption
+                            elide: Text.ElideRight
+                        }
+
+                        D.ToolButton {
+                            implicitWidth: 24
+                            implicitHeight: 24
+                            flat: true
+                            contentItem: QQC2.Label {
+                                text: "↗"
+                                color: Theme.textSecondary
+                                font.pixelSize: Theme.fontBody
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            onClicked: box.revealRequested(modelData.handle)
+                        }
+                    }
+                }
             }
         }
     }

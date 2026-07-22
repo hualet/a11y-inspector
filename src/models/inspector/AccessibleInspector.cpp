@@ -77,7 +77,7 @@ QVariantList AccessibleInspector::relations() const
             continue;
         AtspiRelationType rt = atspi_relation_get_relation_type(r);
         gint n = atspi_relation_get_n_targets(r);
-        QStringList targets;
+        QVariantList targets;
         for (gint j = 0; j < n; ++j) {
             AtspiAccessible *t = atspi_relation_get_target(r, j);
             if (t) {
@@ -86,10 +86,12 @@ QVariantList AccessibleInspector::relations() const
                 nm = atspi_accessible_get_name(t, &err);
                 if (err)
                     g_error_free(err);
-                targets << (nm ? QString::fromUtf8(nm) : QStringLiteral("<unnamed>"));
+                AtspiHandle th(t, false /* take over the get_target ref */);
+                targets << QVariantMap{
+                    {"name", nm ? QString::fromUtf8(nm) : QStringLiteral("<unnamed>")},
+                    {"handle", QVariant::fromValue(th)}};
                 if (nm)
                     g_free(nm);
-                g_object_unref(t);
             }
         }
         out << QVariantMap{{"type", relationName(rt)}, {"targets", targets}};

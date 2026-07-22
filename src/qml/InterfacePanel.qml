@@ -15,6 +15,7 @@ Item {
 
     signal highlightRequested()
     signal highlightRange(int start, int end)
+    signal revealRequested(var handle)
     signal invokeAction(int idx)
     signal setValue(real v)
     signal selectChild(int i)
@@ -99,7 +100,10 @@ Item {
                 Layout.bottomMargin: Theme.pagePadding
                 spacing: Theme.sectionGap
 
-                AccessibleSection { inspector: root.inspector }
+                AccessibleSection {
+                    inspector: root.inspector
+                    onRevealRequested: (h) => root.revealRequested(h)
+                }
                 ApplicationSection { inspector: root.inspector }
                 ComponentSection { inspector: root.inspector }
                 ActionSection {

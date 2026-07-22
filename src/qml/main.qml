@@ -62,6 +62,15 @@ D.ApplicationWindow {
         menu: D.Menu {
             D.ThemeMenu {}
             D.MenuSeparator {}
+            D.MenuItem {
+                text: qsTr("Refresh Registry")
+                onTriggered: _treeModel.refresh()
+            }
+            D.MenuItem {
+                text: qsTr("Refresh Node")
+                onTriggered: treePanel.refreshCurrent()
+            }
+            D.MenuSeparator {}
             D.AboutAction { aboutDialog: aboutDialogComponent }
             D.QuitAction {}
         }
@@ -153,6 +162,7 @@ D.ApplicationWindow {
                     if (r.width > 0 && r.height > 0)
                         _highlighter.highlight(r)
                 }
+                onRevealRequested: (h) => treePanel.reveal(h)
                 onInvokeAction: (idx) => _inspector.action.invoke(idx)
                 onSetValue: (v) => _inspector.value.setValue(v)
                 onSelectChild: (i) => _inspector.selection.selectChild(i)
@@ -190,6 +200,14 @@ D.ApplicationWindow {
                 font.pixelSize: Theme.fontLabel
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+            }
+
+            QQC2.Label {
+                visible: _inspector.hasAccessible && _inspector.indexPath.length > 0
+                text: qsTr("Path: %1").arg(_inspector.indexPath)
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontCaption
+                font.family: Theme.fontMono
             }
 
             Rectangle {

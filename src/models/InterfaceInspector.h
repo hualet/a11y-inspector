@@ -30,6 +30,8 @@ class InterfaceInspector : public QObject
     Q_PROPERTY(a11y::AtspiBridge *bridge READ bridge WRITE setBridge NOTIFY bridgeChanged)
     // Whether a valid accessible is currently selected.
     Q_PROPERTY(bool hasAccessible READ hasAccessible NOTIFY accessibleChanged)
+    // Dotted child-index path of the current accessible from the desktop.
+    Q_PROPERTY(QString indexPath READ indexPath NOTIFY accessibleChanged)
     Q_PROPERTY(a11y::AccessibleInspector *accessible READ accessible CONSTANT)
     Q_PROPERTY(a11y::ApplicationInspector *application READ application CONSTANT)
     Q_PROPERTY(a11y::ComponentInspector *component READ component CONSTANT)
@@ -50,6 +52,7 @@ public:
     Q_INVOKABLE void setAccessibleByIndex(QAbstractItemModel *model, const QModelIndex &index);
 
     bool hasAccessible() const { return m_acc.isValid(); }
+    QString indexPath() const { return m_acc.indexPath(); }
 
     AccessibleInspector *accessible() const { return m_accessible; }
     ApplicationInspector *application() const { return m_application; }

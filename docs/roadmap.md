@@ -27,9 +27,9 @@ change signals.
 - [ ] Selection: list selectable children with two-way checkboxes
       (cap population, e.g. 50, like Accerciser).
 - [ ] Component: extents in SCREEN/WINDOW/PARENT coords, MDI z-order.
-- [ ] Status bar: numeric index path of the current node.
-- [ ] Menu: Refresh Registry / Refresh Node.
-- [ ] Jump infrastructure: select an arbitrary accessible in the tree
+- [x] Status bar: numeric index path of the current node.
+- [x] Menu: Refresh Registry / Refresh Node.
+- [x] Jump infrastructure: select an arbitrary accessible in the tree
       (walk `getIndexInParent` to build the path, expand + select).
       Shared by relation/anchor/header jumps and later bookmarks.
 
