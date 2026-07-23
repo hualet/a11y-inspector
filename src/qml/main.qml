@@ -31,6 +31,46 @@ D.ApplicationWindow {
 
     property int toastSerial: 0
 
+    // Handle of the currently selected accessible (tree or jump target).
+    property var currentHandle: null
+
+    // Shared "select + highlight" for every jump source (tree, inspector
+    // jumps, event monitor, hotkeys, bookmarks).
+    function selectAccessible(handle) {
+        window.currentHandle = handle
+        _inspector.setAccessible(handle)
+        if (_inspector.component.available)
+            _highlighter.highlight(_inspector.screenExtents())
+    }
+
+    // Ctrl+Alt+P (global AT-SPI keystroke) or the matching menu item.
+    function inspectUnderPointer() {
+        const h = _hotkeys.accessibleUnderPointer()
+        if (!h) {
+            showToast(qsTr("No accessible under pointer"))
+            return
+        }
+        if (!treePanel.reveal(h))
+            selectAccessible(h)
+    }
+
+    // Ctrl+Alt+F (global AT-SPI keystroke) or the matching menu item.
+    function inspectLastFocused() {
+        const h = _hotkeys.lastFocused()
+        if (!h) {
+            showToast(qsTr("No focused accessible tracked yet"))
+            return
+        }
+        if (!treePanel.reveal(h))
+            selectAccessible(h)
+    }
+
+    Connections {
+        target: _hotkeys
+        function onInspectUnderPointerRequested() { window.inspectUnderPointer() }
+        function onInspectLastFocusedRequested() { window.inspectLastFocused() }
+    }
+
     header: D.TitleBar {
         id: mainHeader
 
@@ -73,6 +113,34 @@ D.ApplicationWindow {
                 onTriggered: treePanel.refreshCurrent()
             }
             D.MenuSeparator {}
+            D.MenuItem {
+                text: qsTr("Inspect Under Pointer (Ctrl+Alt+P)")
+                onTriggered: window.inspectUnderPointer()
+            }
+            D.MenuItem {
+                text: qsTr("Inspect Last Focused (Ctrl+Alt+F)")
+                onTriggered: window.inspectLastFocused()
+            }
+            D.MenuItem {
+                text: qsTr("Bookmark Current Node")
+                enabled: window.currentHandle !== null && window.currentHandle !== undefined
+                onTriggered: {
+                    _bookmarks.addForAccessible(window.currentHandle)
+                    window.showToast(qsTr("Bookmark added"))
+                }
+            }
+            BookmarksMenu {
+                onJumpRequested: (h) => {
+                    if (h) {
+                        if (!treePanel.reveal(h))
+                            window.selectAccessible(h)
+                    } else {
+                        window.showToast(qsTr("Bookmark target not found"))
+                    }
+                }
+                onManageRequested: bookmarksDialog.open()
+            }
+            D.MenuSeparator {}
             D.AboutAction { aboutDialog: aboutDialogComponent }
             D.QuitAction {}
         }
@@ -96,6 +164,19 @@ D.ApplicationWindow {
             websiteName: qsTr("GitHub")
             websiteLink: "https://github.com/hualet/a11y-inspector"
             license: "GPLv3"
+        }
+    }
+
+    BookmarksDialog {
+        id: bookmarksDialog
+        onJumpRequested: (h) => {
+            if (h) {
+                if (!treePanel.reveal(h))
+                    window.selectAccessible(h)
+                bookmarksDialog.close()
+            } else {
+                window.showToast(qsTr("Bookmark target not found"))
+            }
         }
     }
 
@@ -173,11 +254,7 @@ D.ApplicationWindow {
                     id: treePanel
                     anchors.fill: parent
                     model: _treeModel
-                    onSelected: (handle) => {
-                        _inspector.setAccessible(handle)
-                        if (_inspector.component.available)
-                            _highlighter.highlight(_inspector.screenExtents())
-                    }
+                    onSelected: (handle) => window.selectAccessible(handle)
                 }
             }
 
@@ -187,26 +264,67 @@ D.ApplicationWindow {
                 QQC2.SplitView.fillWidth: true
                 color: Theme.bg
 
-                InterfacePanel {
-                    id: interfacePanel
+                ColumnLayout {
                     anchors.fill: parent
-                    inspector: _inspector
-                    onHighlightRequested: {
-                        if (_inspector.component.available)
-                            _highlighter.highlight(_inspector.screenExtents())
+                    spacing: 0
+
+                    // View switcher: Inspector | Event Monitor.
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: Theme.pagePadding
+                        Layout.topMargin: Theme.spacingSm
+                        spacing: Theme.spacingSm
+
+                        QQC2.ButtonGroup { id: viewGroup }
+
+                        D.Button {
+                            text: qsTr("Inspector")
+                            checkable: true
+                            checked: true
+                            QQC2.ButtonGroup.group: viewGroup
+                        }
+
+                        D.Button {
+                            id: monitorTab
+                            text: qsTr("Event Monitor")
+                            checkable: true
+                            QQC2.ButtonGroup.group: viewGroup
+                        }
+
+                        Item { Layout.fillWidth: true }
                     }
-                    onHighlightRange: (s, e) => {
-                        const r = _inspector.text.rangeExtents(s, e)
-                        if (r.width > 0 && r.height > 0)
-                            _highlighter.highlight(r)
+
+                    StackLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        currentIndex: monitorTab.checked ? 1 : 0
+
+                        InterfacePanel {
+                            id: interfacePanel
+                            inspector: _inspector
+                            onHighlightRequested: {
+                                if (_inspector.component.available)
+                                    _highlighter.highlight(_inspector.screenExtents())
+                            }
+                            onHighlightRange: (s, e) => {
+                                const r = _inspector.text.rangeExtents(s, e)
+                                if (r.width > 0 && r.height > 0)
+                                    _highlighter.highlight(r)
+                            }
+                            onRevealRequested: (h) => treePanel.reveal(h)
+                            onInvokeAction: (idx) => _inspector.action.invoke(idx)
+                            onSetValue: (v) => _inspector.value.setValue(v)
+                            onSelectChild: (i) => _inspector.selection.selectChild(i)
+                            onDeselectChild: (i) => _inspector.selection.deselectChild(i)
+                            onSelectAll: _inspector.selection.selectAll()
+                            onClearSelection: _inspector.selection.clearSelection()
+                        }
+
+                        EventMonitorPanel {
+                            onJumpToSource: (h) => treePanel.reveal(h)
+                            onToastRequested: (m) => window.showToast(m)
+                        }
                     }
-                    onRevealRequested: (h) => treePanel.reveal(h)
-                    onInvokeAction: (idx) => _inspector.action.invoke(idx)
-                    onSetValue: (v) => _inspector.value.setValue(v)
-                    onSelectChild: (i) => _inspector.selection.selectChild(i)
-                    onDeselectChild: (i) => _inspector.selection.deselectChild(i)
-                    onSelectAll: _inspector.selection.selectAll()
-                    onClearSelection: _inspector.selection.clearSelection()
                 }
             }
         }

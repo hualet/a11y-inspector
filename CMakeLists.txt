@@ -36,8 +36,14 @@ qt_add_executable(a11y-inspector
     src/AtspiCore/AtspiHandle.cpp
     src/AtspiCore/AtspiEventListener.h
     src/AtspiCore/AtspiEventListener.cpp
+    src/AtspiCore/HotkeyManager.h
+    src/AtspiCore/HotkeyManager.cpp
     src/models/AccessibleTreeModel.h
     src/models/AccessibleTreeModel.cpp
+    src/models/EventMonitorModel.h
+    src/models/EventMonitorModel.cpp
+    src/models/BookmarkStore.h
+    src/models/BookmarkStore.cpp
     src/models/InterfaceInspector.h
     src/models/InterfaceInspector.cpp
     src/models/inspector/AtspiUtils.h
@@ -86,6 +92,9 @@ qt_add_qml_module(a11y-inspector
         src/qml/main.qml
         src/qml/TreePanel.qml
         src/qml/InterfacePanel.qml
+        src/qml/EventMonitorPanel.qml
+        src/qml/BookmarksMenu.qml
+        src/qml/BookmarksDialog.qml
         src/qml/HighlightOverlay.qml
         src/qml/components/SectionCard.qml
         src/qml/components/KVRow.qml

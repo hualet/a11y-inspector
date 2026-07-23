@@ -6,8 +6,11 @@
 
 #include "AtspiCore/AtspiBridge.h"
 #include "AtspiCore/AtspiEventListener.h"
+#include "AtspiCore/HotkeyManager.h"
 #include "models/AccessibleTreeModel.h"
 #include "models/InterfaceInspector.h"
+#include "models/EventMonitorModel.h"
+#include "models/BookmarkStore.h"
 #include "Highlighter.h"
 
 int main(int argc, char *argv[])
@@ -42,12 +45,21 @@ int main(int argc, char *argv[])
     a11y::InterfaceInspector inspector;
     inspector.setBridge(&bridge);
 
+    a11y::EventMonitorModel eventMonitor(&bridge);
+
+    a11y::HotkeyManager hotkeys(&bridge);
+
+    a11y::BookmarkStore bookmarks(&bridge);
+
     a11y::Highlighter highlighter;
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("_bridge", &bridge);
     engine.rootContext()->setContextProperty("_treeModel", &treeModel);
     engine.rootContext()->setContextProperty("_inspector", &inspector);
+    engine.rootContext()->setContextProperty("_eventMonitor", &eventMonitor);
+    engine.rootContext()->setContextProperty("_hotkeys", &hotkeys);
+    engine.rootContext()->setContextProperty("_bookmarks", &bookmarks);
     engine.rootContext()->setContextProperty("_highlighter", &highlighter);
 
     const QUrl url(QStringLiteral("qrc:/qt/qml/A11yInspector/src/qml/main.qml"));

@@ -5,7 +5,9 @@
 
 #include <QObject>
 #include <QHash>
+#include <QSet>
 #include <QVariant>
+#include <QDateTime>
 
 #include "AtspiHandle.h"
 
@@ -23,6 +25,7 @@ struct A11yEvent
     int detail1 = 0;
     int detail2 = 0;
     QVariant anyData;
+    QDateTime timestamp;   // local wall-clock time the event was received
     AtspiHandle source;
     AtspiHandle sender; // event sender (may be null)
 };
@@ -38,6 +41,16 @@ public:
     // property-change:accessible-name, property-change:accessible-role).
     void registerBuiltinListeners();
 
+    // Dynamic registration for the event monitor. `name` is any event name
+    // at-spi2 accepts, from a bare class prefix ("object") down to a full
+    // dotted name ("object:state-changed:focused").
+    bool registerEvent(const QString &name);
+    // Refuses names registered by registerBuiltinListeners (the tree and
+    // inspectors depend on them); returns false in that case.
+    bool deregisterEvent(const QString &name);
+    QStringList registeredEvents() const { return m_listeners.keys(); }
+    bool isBuiltinEvent(const QString &name) const { return m_builtin.contains(name); }
+
 signals:
     // Emitted for every registered event. type/detail split per AT-SPI rules.
     void event(const a11y::A11yEvent &e);
@@ -48,6 +61,8 @@ private:
     // Maps event name -> AT-SPI owned AtspiEventListener* (we hold a ref so we
     // can deregister on shutdown). These are C GObject pointers, NOT our class.
     QHash<QString, AtspiEventListener *> m_listeners;
+    // Names from registerBuiltinListeners; deregisterEvent refuses these.
+    QSet<QString> m_builtin;
 };
 
 } // namespace a11y

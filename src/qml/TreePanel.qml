@@ -17,27 +17,29 @@ Item {
     signal selected(var handle)
 
     // Expand ancestors, select and scroll to the node for `handle`
-    // (jump-to-node from inspector sections).
+    // (jump-to-node from inspector sections). Returns false when the
+    // handle can't be reached in the tree.
     function reveal(handle) {
         if (!root.model || !handle)
-            return
+            return false
         const chain = root.model.indexChainForHandle(handle)
         if (!chain || chain.length === 0)
-            return
+            return false
         for (let i = 0; i < chain.length - 1; ++i) {
             const vr = viewRowOf(chain[i])
             if (vr < 0)
-                return
+                return false
             tree.expand(vr)
         }
         const target = chain[chain.length - 1]
         const targetRow = viewRowOf(target)
         if (targetRow < 0)
-            return
+            return false
         root.currentIndex = target
         tree.selectionModel.setCurrentIndex(target, ItemSelectionModel.ClearAndSelect)
         tree.positionViewAtRow(targetRow, TableView.Contain)
         root.selected(handle)
+        return true
     }
 
     // Drop the current node's fetched children and re-expand (Refresh Node).

@@ -35,15 +35,15 @@ change signals.
 
 ## M2 — Monitoring & locating
 
-- [ ] Event Monitor panel: dynamic event registration in
+- [x] Event Monitor panel: dynamic event registration in
       `EventListener`, checkbox event tree (classes focus:/object:/
       window:/mouse:/document:), filter by application/source,
       click-to-jump log, save-to-file.
-- [ ] Global hotkeys via `atspi_register_keystroke_listener`:
+- [x] Global hotkeys via `atspi_register_keystroke_listener`:
       "inspect under pointer" (`getAccessibleAtPoint` descent,
       topmost-frame tiebreak) and "inspect last focused" (passive
       state-changed:focused tracking).
-- [ ] Bookmarks: (application name, index path) persisted entries with
+- [x] Bookmarks: (application name, index path) persisted entries with
       menu jump (uses M1 jump infrastructure).
 
 ## M3 — Audit & automation

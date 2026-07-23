@@ -57,21 +57,49 @@ void EventListener::registerBuiltinListeners()
         QStringLiteral("object:visible-data-changed"),
     };
     for (const QString &e : events) {
-        // atspi_event_listener_new returns a fresh AtspiEventListener GObject
-        // (refcount 1, owned by us). We register it then keep the ref so we
-        // can deregister in the destructor.
-        AtspiEventListener *l = atspi_event_listener_new(
-            &EventListener::onEvent, this, nullptr);
-        GError *err = nullptr;
-        atspi_event_listener_register(l, e.toUtf8().constData(), &err);
-        if (err) {
-            qWarning() << "atspi register" << e << "failed:" << err->message;
-            g_error_free(err);
-            g_object_unref(l);
-            continue;
-        }
-        m_listeners.insert(e, l);
+        if (registerEvent(e))
+            m_builtin.insert(e);
     }
+}
+
+bool EventListener::registerEvent(const QString &name)
+{
+    if (name.isEmpty() || m_listeners.contains(name))
+        return true;
+    // atspi_event_listener_new returns a fresh AtspiEventListener GObject
+    // (refcount 1, owned by us). We register it then keep the ref so we
+    // can deregister in the destructor / deregisterEvent.
+    AtspiEventListener *l = atspi_event_listener_new(
+        &EventListener::onEvent, this, nullptr);
+    GError *err = nullptr;
+    atspi_event_listener_register(l, name.toUtf8().constData(), &err);
+    if (err) {
+        qWarning() << "atspi register" << name << "failed:" << err->message;
+        g_error_free(err);
+        g_object_unref(l);
+        return false;
+    }
+    m_listeners.insert(name, l);
+    return true;
+}
+
+bool EventListener::deregisterEvent(const QString &name)
+{
+    if (m_builtin.contains(name)) {
+        qWarning() << "refusing to deregister builtin event" << name;
+        return false;
+    }
+    AtspiEventListener *l = m_listeners.take(name);
+    if (!l)
+        return false;
+    GError *err = nullptr;
+    atspi_event_listener_deregister(l, name.toUtf8().constData(), &err);
+    if (err) {
+        qWarning() << "atspi deregister" << name << "failed:" << err->message;
+        g_error_free(err);
+    }
+    g_object_unref(l);
+    return true;
 }
 
 void EventListener::onEvent(AtspiEvent *event, void *user_data)
@@ -84,6 +112,7 @@ void EventListener::onEvent(AtspiEvent *event, void *user_data)
     splitType(event->type, e.type, e.detail);
     e.detail1 = event->detail1;
     e.detail2 = event->detail2;
+    e.timestamp = QDateTime::currentDateTime();
     if (G_VALUE_HOLDS(&event->any_data, G_TYPE_STRING)) {
         const gchar *s = g_value_get_string(&event->any_data);
         if (s)
